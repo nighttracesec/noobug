@@ -1,0 +1,67 @@
+name: NOOBUG CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: noobug-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux tests and race detector
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Verify formatting and module checksums
+        shell: bash
+        run: |
+          test -z "$(gofmt -l cmd internal)"
+          go mod verify
+
+      - name: Static checks
+        run: go vet ./...
+
+      - name: Tests with race detector
+        run: go test -race ./...
+
+      - name: Known Go vulnerability check
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+
+      - name: Build Linux CLI
+        run: go build -trimpath -o .tmp/noobug ./cmd/noobug
+
+  windows:
+    name: Native Windows tests
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Native tests, process containment, ACLs, and CLI acceptance
+        shell: pwsh
+        run: ./scripts/test-windows.ps1

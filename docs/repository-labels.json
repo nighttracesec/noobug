@@ -1,0 +1,12 @@
+[
+  {"name":"bug","color":"d73a4a","description":"A reproducible defect"},
+  {"name":"enhancement","color":"a2eeef","description":"A focused product improvement"},
+  {"name":"documentation","color":"0075ca","description":"Documentation changes"},
+  {"name":"security","color":"b60205","description":"Security and privacy review"},
+  {"name":"good first issue","color":"7057ff","description":"A bounded contribution for a new contributor"},
+  {"name":"needs investigation","color":"fbca04","description":"Requires evidence or a technical investigation"},
+  {"name":"platform:windows","color":"1d76db","description":"Windows-specific behavior"},
+  {"name":"platform:linux","color":"1d76db","description":"Linux-specific behavior"},
+  {"name":"component:cli","color":"c5def5","description":"Command-line interface"},
+  {"name":"component:storage","color":"c5def5","description":"Local evidence storage"}
+]

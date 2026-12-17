@@ -1,0 +1,128 @@
+name: NOOBUG alpha release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux_amd64
+          - os: windows-latest
+            target: windows_amd64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate semantic version tag
+        shell: bash
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Tag is not valid SemVer: $GITHUB_REF_NAME" >&2
+            exit 1
+          fi
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Linux release validation
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -z "$(gofmt -l cmd internal)"
+          go mod verify
+          go vet ./...
+          go test ./...
+          go test -race ./...
+          go build -trimpath -o .tmp/noobug ./cmd/noobug
+
+      - name: Native Windows release validation
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/test-windows.ps1
+
+      - name: Create release assets
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="${GITHUB_REF_NAME}"
+          mkdir -p .tmp/package dist
+          go build -trimpath -ldflags "-s -w -X main.version=${tag}" -o .tmp/package/noobug ./cmd/noobug
+          cp LICENSE README.md docs/THIRD_PARTY_NOTICES.md .tmp/package/
+          cp -R licenses .tmp/package/licenses
+          python3 scripts/generate_sbom.py --version "${tag}" --output "dist/noobug_${tag}_${{ matrix.target }}.spdx.json"
+          tar -C .tmp/package -czf "dist/noobug_${tag}_${{ matrix.target }}.tar.gz" .
+          sha256sum "dist/noobug_${tag}_${{ matrix.target }}.tar.gz" > "dist/noobug_${tag}_${{ matrix.target }}.tar.gz.sha256"
+
+      - name: Create release assets
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          New-Item -ItemType Directory -Force -Path '.tmp\package','.\dist' | Out-Null
+          go build -trimpath -ldflags "-s -w -X main.version=$tag" -o '.tmp\package\noobug.exe' .\cmd\noobug
+          Copy-Item LICENSE,README.md,docs\THIRD_PARTY_NOTICES.md '.tmp\package\'
+          Copy-Item -Recurse licenses '.tmp\package\licenses'
+          python scripts\generate_sbom.py --version $tag --output "dist\noobug_${tag}_${{ matrix.target }}.spdx.json"
+          Compress-Archive -Path '.tmp\package\*' -DestinationPath "dist\noobug_${tag}_${{ matrix.target }}.zip" -Force
+          $hash = (Get-FileHash "dist\noobug_${tag}_${{ matrix.target }}.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  noobug_${tag}_${{ matrix.target }}.zip" | Set-Content -Encoding ascii "dist\noobug_${tag}_${{ matrix.target }}.zip.sha256"
+
+      - name: Upload release assets
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: release-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Attest and publish release
+    needs: build
+    runs-on: ubuntu-latest
+    environment: github-release
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      - name: Download tested release assets
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7
+        with:
+          pattern: release-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Attest asset provenance
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: release-assets/*
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+            gh release create "$GITHUB_REF_NAME" release-assets/* --verify-tag --prerelease --generate-notes
+          else
+            gh release create "$GITHUB_REF_NAME" release-assets/* --verify-tag --generate-notes
+          fi

@@ -1,0 +1,12 @@
+.cache/
+.tmp/
+__pycache__/
+dist/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.noobug.json
+/noobug
+/noobug.exe
+/noobug.test
+/noobug.test.exe

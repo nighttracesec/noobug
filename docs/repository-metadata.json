@@ -1,0 +1,14 @@
+{
+  "name": "NOOBUG",
+  "description": "Local-first execution evidence CLI for inspecting and comparing software development runs.",
+  "topics": [
+    "go",
+    "cli",
+    "developer-tools",
+    "debugging",
+    "execution-evidence",
+    "local-first",
+    "process-observability",
+    "software-testing"
+  ]
+}
