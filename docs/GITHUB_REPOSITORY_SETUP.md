@@ -1,8 +1,8 @@
 # GitHub repository setup
 
-This file records the intended settings for the public `nighttracesec/noobug`
-repository. Metadata and labels are being applied; branch and release
-protections depend on successful initial CI checks.
+This file records the settings for the public `nighttracesec/noobug` repository.
+Its metadata, labels, security controls, and branch/release protections are
+configured as described below.
 
 ## Repository metadata
 
@@ -11,41 +11,38 @@ The repository name is `NOOBUG`; its description and topics are listed in
 implementation and avoid claims such as universal replay or automatic
 root-cause analysis.
 
-Create the issue labels from [`repository-labels.json`](repository-labels.json).
+Issue labels are listed in [`repository-labels.json`](repository-labels.json).
 The bug report and feature request forms are under `.github/ISSUE_TEMPLATE/`.
 
 ## Branch and checks
 
-Use `main` as the default branch. After the CI workflows have run successfully,
-configure a ruleset for `main` that requires pull requests and both checks:
+`main` is the default branch and requires pull requests, both successful checks,
+up-to-date status, and resolved review conversations:
 
 - `Linux tests and race detector`
 - `Native Windows tests`
 
-Block force pushes and branch deletion. Do not configure a check as required
-before its first successful run, since GitHub will not yet have a check result
-to select.
+Force pushes and branch deletion are disabled. No approval is required, so the
+single repository owner can merge a pull request after its checks pass.
 
 ## Security and workflow settings
 
-- Enable private vulnerability reporting before accepting security reports.
-- Keep GitHub Actions permissions read-only by default; grant release write and
-  attestation permissions only in the tag-triggered publish job.
-- Before enabling release tags, create a `github-release` environment with a
-  required reviewer and tag rules that limit who can create `v*` tags. The
-  publish job has the minimum GitHub release and attestation permissions, and
-  waits on this environment when its protection rules are configured.
+- Private vulnerability reporting, secret scanning, and push protection are enabled.
+- GitHub Actions default permissions are read-only. Only the tag-triggered
+  publish job receives release-write and attestation permissions.
+- The `github-release` environment requires approval by `nighttracesec` and
+  permits only `v*` tags. Administrator bypass is disabled; version tags
+  cannot be updated or deleted.
+- Dependabot alerts and updates are enabled.
 - Require review for workflow changes once the project has maintainers besides
   the repository owner.
-- Keep Dependabot updates enabled for Go modules and GitHub Actions.
 - Do not add production credentials: CI uses no application secrets.
 
 ## First release
 
-Do not create a tag until the implementation report records passing Linux and
-Windows runtime tests for the exact source revision, diagnostic results,
-privacy/import checks, and a reviewed module inventory. If those gates are met,
-the prepared workflow is intended for an experimental `v0.1.0-alpha.1` release.
-The workflow builds only Linux/amd64 and Windows/amd64, includes licenses and an
-SPDX dependency inventory, computes SHA-256 checksums, and requests GitHub
-artifact attestations. No release has been published.
+The experimental `v0.1.0-alpha.1` tag is the first prerelease candidate. Its
+workflow repeats Linux and Windows runtime tests on the tagged source, then
+builds Linux/amd64 and Windows/amd64 archives only if both jobs pass and the
+required environment approval is granted. It includes licenses and an SPDX
+dependency inventory, computes SHA-256 checksums, and requests GitHub artifact
+attestations. Windows binaries are not Authenticode-signed.

@@ -2,7 +2,7 @@
 
 **Date:** 16 December 2026
 **Build:** `0.1.0-dev`
-**Status:** local experimental prototype; local Git branch `main` has been initialized, with no commits or remotes; no GitHub repository, tag, or release has been created.
+**Status:** experimental public repository at [`nighttracesec/noobug`](https://github.com/nighttracesec/noobug), default branch `main`, MIT licensed. CI passed on commit `1737015`; no stable release has been created.
 
 ## Implemented
 
@@ -37,9 +37,9 @@ The synthetic fixtures confirm outcome recording and output pass-through. They d
 
 ## Native Windows 11 status
 
-Windows test source compiles for `windows/amd64`, and the PowerShell acceptance script parses successfully. The final expanded native test suite has **not** run on this machine or a GitHub-hosted runner.
+The final expanded native suite passed on the GitHub-hosted Windows Server 2025 runner in [CI run 49992075675](https://github.com/nighttracesec/noobug/actions/runs/49992075675), commit `1737015`. The local execution block remains separate and was investigated without changing policy.
 
-The local execution block was investigated without changing policy. Windows Code Integrity event **3077** at 16 December 2026 17:11:18 reported that `go.exe` attempted to load the generated `noobug.test.exe`, which “did not meet the Enterprise signing level requirements or violated code integrity policy” (policy ID `{0283ac0f-fff1-49ae-ada1-8a933130cad6}`). The Application Control policy remains unchanged. A native Windows Actions run is still required to verify SQLite runtime behavior, ACLs including WAL/SHM, Job Object timeout/descendant handling, Unicode paths, interruption, import/export, and the full suite.
+Windows Code Integrity event **3077** at 16 December 2026 17:11:18 reported that `go.exe` attempted to load the generated `noobug.test.exe`, which “did not meet the Enterprise signing level requirements or violated code integrity policy” (policy ID `{0283ac0f-fff1-49ae-ada1-8a933130cad6}`). The Application Control policy remains unchanged. The hosted runner validated SQLite runtime behavior, ACLs including WAL/SHM, Job Object timeout and descendant handling, Unicode paths, interruption, import/export, and native CLI acceptance.
 
 ## Performance measurements
 
@@ -59,25 +59,25 @@ No-op p50 added about 25.21 ms in this sample. The spread between workloads and 
 
 A fresh local Sentinel CLI scan was run after the workflow and code changes. The host integrity check raised a low-confidence PATH warning. The flagged second PATH entry is a Codex temporary `arg0-windows` directory containing only `.lock`, `apply_patch.bat`, and `applypatch.bat`; both batch shims dispatch to an OpenAI Codex executable whose Authenticode signature verified as valid. This is treated as Codex runtime/tooling noise, with no malicious payload found.
 
-Sentinel also flags `contents: write` in the release publish job as **HIGH**. That permission is used only by the tag-triggered job to create a GitHub release. The build/test jobs have read-only permissions, the publish job does not check out or run repository source, its actions are pinned, it waits at the `github-release` environment, and repository setup instructions require reviewer approval and tag rules before enabling releases. This is a necessary high-impact capability, not a reason to hide the finding; configure the remote environment protections before any tag is pushed.
+Sentinel also flags `contents: write` in the release publish job as **HIGH**. That permission is used only by the tag-triggered job to create a GitHub release. The build/test jobs have read-only permissions, the publish job does not check out or run repository source, and its actions are pinned. The public repository has a `github-release` environment requiring approval by `nighttracesec`, restricted to `v*` tags, and a tag ruleset that prevents updates and deletion. This remains a necessary high-impact capability, not a finding to hide.
 
-The `SAST-PROCESS` results correspond to NOOBUG's explicit child-process wrapper and its test fixtures; the command is passed as an argument vector to `exec.Command` without an implicit shell. The low `SAST-NETWORK` results matched identifiers/text such as process `started` and run `status`, not network APIs. Every raw Sentinel result and its separate interpretation is retained in the sibling research report [NOOBUG Sentinel triage](../../research/NOOBUG-sentinel-triage.md). These classifications do not certify the code or dependencies.
+The `SAST-PROCESS` results correspond to NOOBUG's explicit child-process wrapper and its test fixtures; the command is passed as an argument vector to `exec.Command` without an implicit shell. The low `SAST-NETWORK` results matched identifiers/text such as process `started` and run `status`, not network APIs. These classifications do not certify the code or dependencies.
 
-## Prepared, not remotely executed
+## GitHub publication and CI
 
-- Five repository YAML files parsed locally; the Windows PowerShell acceptance script passed the PowerShell parser. No GitHub Actions run has occurred, and YAML parsing is not a GitHub workflow-schema validation.
-- CI is prepared for Linux tests/race checks and native Windows runtime tests. The Linux job includes `govulncheck`; that hosted workflow has not run yet.
-- Release workflow validates SemVer tags, repeats Linux format/module/vet/test/race checks and the native Windows acceptance script, then builds Linux/amd64 and Windows/amd64 archives. It includes third-party notices, emits SHA-256 checksums and an SPDX inventory, and requests GitHub artifact attestations. Prerelease tags publish as prereleases.
-- Release publishing is gated on the `github-release` environment. The environment, required reviewer, tag rules, branch protection, labels, topics, and repository settings must be configured after the remote repository is created.
-- MIT is selected. The module inventory and original license/notice files are included in `licenses/third-party`; changes to dependencies require a fresh review.
-- No GitHub repository, tag, release, push, or deployment was made.
+- Public repository: [`nighttracesec/noobug`](https://github.com/nighttracesec/noobug), default branch `main`; GitHub recognizes the MIT license.
+- CI passed on commit `1737015` in [run 49992075675](https://github.com/nighttracesec/noobug/actions/runs/49992075675). Linux format/module verification, vet, race tests, `govulncheck`, and build passed; native Windows tests and CLI acceptance passed.
+- Repository description, topics, and issue labels are configured. Secret scanning, push protection, private vulnerability reporting, Dependabot alerts, and updates are enabled. Actions default token permissions are read-only, and workflows cannot approve pull requests.
+- `main` requires pull requests, both CI checks, up-to-date status, and resolved review conversations. Force pushes and deletion are disabled. Approval count is zero so the single repository owner can merge a PR after checks pass.
+- The `github-release` environment requires approval by `nighttracesec`, accepts only `v*` tags, and has administrator bypass disabled. A tag ruleset prevents version-tag updates and deletion. The release workflow's `contents: write` permission remains confined to the publish job.
+- The release workflow validates SemVer tags, repeats Linux format/module/vet/test/race checks and native Windows acceptance, then builds Linux/amd64 and Windows/amd64 archives. It includes third-party notices, emits SHA-256 checksums and an SPDX inventory, and requests GitHub artifact attestations. Prerelease tags publish as prereleases.
+- The first prerelease candidate is `v0.1.0-alpha.1`; its release workflow must pass both build/test jobs and the required environment approval before assets publish.
+- The module inventory and original license/notice files are included in `licenses/third-party`; dependency changes require a fresh review.
 
-## Remaining gates before a public release
+## Remaining limitations
 
-1. Run the full native Windows suite on the authorized Windows runner and inspect the resulting ACL/process tests.
-2. Run the prepared GitHub workflow and resolve any workflow-schema or runner-specific failures.
-3. Review the diagnostic evidence with an actual developer task. Current synthetic cases do not demonstrate improved diagnosis.
-4. Review the high-privilege release permission and configure protected tags plus a required environment reviewer.
-5. Recheck dependency licenses and vulnerabilities at the release commit.
+1. The synthetic diagnostic corpus does not establish that NOOBUG improves diagnosis or reduces time to resolution.
+2. The prerelease workflow must pass on the tagged commit; Windows binaries are not Authenticode-signed.
+3. Recheck dependency licenses and vulnerability alerts at release time.
 
-NOOBUG is ready for local development and review, not for a stable or production release. No repository was created or published remotely during this work.
+NOOBUG is an experimental public project, not a stable or production tool. Its evidence model and reproduction limits are documented in this repository.

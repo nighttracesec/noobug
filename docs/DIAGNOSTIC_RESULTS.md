@@ -24,8 +24,8 @@ Current conclusion: the wrapper and evidence store are functionally testable, bu
 ## Platform and privacy coverage
 
 - Linux/WSL2: the corpus ran as an unprivileged `nobody` user against disposable fixtures. Linux permission denial used file mode `000`.
-- Windows: the corpus and ACL/Job Object tests are prepared for native Windows CI. The final expanded suite has not yet run on an authorized Windows runner. A prior local execution was blocked by Windows Application Control; that policy was not changed or bypassed.
-- The Windows corpus uses a protected deny-read ACL fixture. That behavior still needs a native runner result.
+- Windows: the final corpus, ACL, Job Object containment, and CLI acceptance checks passed on the GitHub-hosted Windows runner in [CI run 49992075675](https://github.com/nighttracesec/noobug/actions/runs/49992075675). Local Windows execution remains blocked by Application Control; that policy was not changed or bypassed.
+- The protected deny-read ACL fixture passed in the native Windows runner.
 - No fixture uses credentials, network services beyond loopback, external endpoints, or personal files.
 
 For the exact scenario matrix, see [the corpus definition](DIAGNOSTIC_CORPUS.md). For measurement methodology and performance, see the [implementation report](IMPLEMENTATION_REPORT.md) and the JSON benchmark artifact.

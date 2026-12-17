@@ -1,7 +1,8 @@
 # Changelog
 
-This project follows Semantic Versioning once its public release process begins.
-The current tree is a pre-release prototype; no public tag has been created.
+This project follows Semantic Versioning. Releases remain experimental `0.x`
+versions until the documented diagnostic and compatibility limitations are
+resolved.
 
 ## Unreleased
 
@@ -9,4 +10,4 @@ The current tree is a pre-release prototype; no public tag has been created.
 - Protect the default Windows evidence directory with a dedicated ACL and secure exported files.
 - Reject duplicate JSON properties, excessive JSON nesting, and oversized imports.
 - Add a controlled diagnostic corpus and workload benchmarks.
-- Prepare Linux and Windows CI and a gated alpha release workflow.
+- Add Linux and native Windows CI, plus a gated alpha release workflow.
