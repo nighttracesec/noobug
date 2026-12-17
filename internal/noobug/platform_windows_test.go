@@ -11,6 +11,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unsafe"
 
 	"golang.org/x/sys/windows"
 )
@@ -64,10 +65,34 @@ func TestWindowsDefaultStoreUsesProtectedPrivateACL(t *testing.T) {
 				t.Fatalf("broad principal %q in ACL for %q: %s", broadSID, path, sddl)
 			}
 		}
-		if !strings.Contains(sddl, ";;;SY)") || !strings.Contains(sddl, ";;;BA)") || !strings.Contains(sddl, user.User.Sid.String()) {
+		dacl, _, err := sd.DACL()
+		if err != nil {
+			t.Fatalf("read DACL for %q: %v", path, err)
+		}
+		if !strings.Contains(sddl, ";;;SY)") || !strings.Contains(sddl, ";;;BA)") || !aclAllowsSID(dacl, user.User.Sid) {
 			t.Fatalf("private ACL is missing an expected trustee for %q: %s", path, sddl)
 		}
 	}
+}
+
+// Windows may abbreviate well-known SIDs (for example, the built-in
+// Administrator account) when rendering SDDL. Compare the ACE SID itself so
+// the test checks the current user identity rather than its textual spelling.
+func aclAllowsSID(acl *windows.ACL, want *windows.SID) bool {
+	for i := uint32(0); i < uint32(acl.AceCount); i++ {
+		var ace *windows.ACCESS_ALLOWED_ACE
+		if err := windows.GetAce(acl, i, &ace); err != nil || ace == nil {
+			return false
+		}
+		if ace.Header.AceType != windows.ACCESS_ALLOWED_ACE_TYPE {
+			continue
+		}
+		got := (*windows.SID)(unsafe.Pointer(&ace.SidStart))
+		if got.Equals(want) {
+			return true
+		}
+	}
+	return false
 }
 
 func TestWindowsDefaultStoreFallbackUsesLocalAppDataPath(t *testing.T) {
