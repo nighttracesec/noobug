@@ -13,7 +13,7 @@ NOOBUG does not claim to identify root causes, capture every system event, or re
 - **Stage:** experimental local prototype; no public release has been created.
 - **Implemented:** Go CLI, local SQLite store, lifecycle records, inspection, comparison, JSON export/import, pruning, integrity checks, and partial process sampling.
 - **Linux:** tested in Ubuntu 26.04.1 under WSL2; see the implementation report for the exact checks and benchmark.
-- **Windows:** Go binaries compile natively. A previous native run exercised the Windows ACL and Job Object tests, but the expanded final suite still needs a repeatable authorized runner result. The prepared GitHub Actions workflow is not yet run because this repository has not been created remotely.
+- **Windows:** cross-compilation passed, but the final native runtime suite is pending. Windows Application Control blocked local execution, and its policy was left unchanged. The first GitHub Actions Windows run will provide the native result.
 - **Not implemented:** replay, background capture, network/file tracing, a server, cloud storage, agent integration, or automatic code repair.
 
 ## Capture flow

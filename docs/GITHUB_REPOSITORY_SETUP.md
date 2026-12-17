@@ -1,18 +1,18 @@
 # GitHub repository setup
 
-This file prepares settings for a future public repository. The repository and
-its GitHub settings have not been created or changed by this local preparation.
+This file records the intended settings for the public `nighttracesec/noobug`
+repository. Metadata and labels are being applied; branch and release
+protections depend on successful initial CI checks.
 
 ## Repository metadata
 
-Use the name `NOOBUG` and the short description in
-[`repository-metadata.json`](repository-metadata.json). Add the listed topics
-through GitHub's repository settings. They describe the implementation and
-avoid claims such as universal replay or automatic root-cause analysis.
+The repository name is `NOOBUG`; its description and topics are listed in
+[`repository-metadata.json`](repository-metadata.json). They describe the
+implementation and avoid claims such as universal replay or automatic
+root-cause analysis.
 
-Create the issue labels from [`repository-labels.json`](repository-labels.json)
-only after the remote repository exists. The bug report and feature request
-forms are under `.github/ISSUE_TEMPLATE/`.
+Create the issue labels from [`repository-labels.json`](repository-labels.json).
+The bug report and feature request forms are under `.github/ISSUE_TEMPLATE/`.
 
 ## Branch and checks
 
