@@ -17,6 +17,26 @@ NOOBUG does not claim to identify root causes, capture every system event, or re
 - **Windows:** native tests and CLI acceptance passed on the GitHub-hosted Windows runner in [CI run 49996245550](https://github.com/nighttracesec/noobug/actions/runs/49996245550). Local execution remains blocked by Windows Application Control, whose policy was left unchanged.
 - **Not implemented:** replay, background capture, network/file tracing, a server, cloud storage, agent integration, or automatic code repair.
 
+## Comparative study
+
+NOOBUG was compared with direct execution, `strace`, and ReproZip using six controlled Python scenarios on Ubuntu 26.04.1 under WSL2.
+
+### Median wall time
+
+| Mode | Median |
+|---|---:|
+| Direct execution | 303 ms |
+| NOOBUG | 403 ms |
+| `strace` | 974 ms |
+| ReproZip trace | 2,855 ms |
+| ReproZip packaging | 5,179 ms |
+
+The first four modes used 30 measured repetitions after five warmups in an interleaved Hyperfine run. ReproZip packaging was measured separately with 10 repetitions after two warmups. Its time is not added to trace time.
+
+In this short fixture, NOOBUG added about 100 ms (33%) over direct execution. The tools capture different amounts of information, so these timings are not a general speed or quality ranking. They include startup cost on a single WSL2 machine and are not performance guarantees.
+
+The study demonstrated that NOOBUG keeps structured execution history and supports later inspection and comparison. `strace` captured lower-level evidence such as the failed file syscall and loopback connection attempt. ReproZip recorded process and file information and generated replay-oriented packages; successful replay was not tested. The experiment did not demonstrate improved root-cause identification or reduced debugging time. The [full comparative study](research/tool-comparison/README.md) includes methodology, scenarios, sanitized evidence, results, limitations, and reproduction instructions. Results were produced from NOOBUG commit `6d521fadecb4ff4a5bb7900db619ff4643d08619`.
+
 ## Capture flow
 
 ```mermaid

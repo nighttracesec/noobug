@@ -1,0 +1,375 @@
+{
+  "status": "completed_minimal_comparison",
+  "tested_commit": "6d521fadecb4ff4a5bb7900db619ff4643d08619",
+  "platform": "Ubuntu 26.04.1 in WSL2; Linux kernel 6.18.58.1-microsoft-standard-WSL2; x86_64; AMD Ryzen 3 7320U",
+  "versions": {
+    "python": "3.14.4",
+    "noobug": "0.1.0-dev linux/amd64",
+    "strace": "6.19",
+    "reprozip": "1.3.2",
+    "hyperfine": "1.19.0"
+  },
+  "provenance": {
+    "strace": "Ubuntu apt package 6.19+ds-0ubuntu5",
+    "hyperfine": "Ubuntu apt package 1.19.0-2ubuntu1",
+    "reprozip": "Python package in /usr/lib/python3/dist-packages; version 1.3.2; originating installer/package could not be confirmed"
+  },
+  "sha256": {
+    "fixture.py": "c93bdec001ed731fbed60533ba1dbd67db3969b1221b1151d8fea7df8a4b15ba",
+    "data.txt": "6ba19fccf6d78cb124a604942d81da47ad41e732e6e09a688768e029d956415a",
+    "noobug": "4b83dbd54a78c479715da26173fa8b40dd7284516014836d6d8b51ed9936a3af"
+  },
+  "scenarios": [
+    {
+      "case": "success",
+      "expected": "0",
+      "direct": "0",
+      "noobug": "0",
+      "strace": "0",
+      "reprozip_trace": "0",
+      "reprozip_pack": "0"
+    },
+    {
+      "case": "missing-file",
+      "expected": "2",
+      "direct": "2",
+      "noobug": "2",
+      "strace": "2",
+      "reprozip_trace": "2",
+      "reprozip_pack": "0"
+    },
+    {
+      "case": "children",
+      "expected": "0",
+      "direct": "0",
+      "noobug": "0",
+      "strace": "0",
+      "reprozip_trace": "0",
+      "reprozip_pack": "0"
+    },
+    {
+      "case": "child-fails",
+      "expected": "7",
+      "direct": "7",
+      "noobug": "7",
+      "strace": "7",
+      "reprozip_trace": "7",
+      "reprozip_pack": "0"
+    },
+    {
+      "case": "env-missing",
+      "expected": "3",
+      "direct": "3",
+      "noobug": "3",
+      "strace": "3",
+      "reprozip_trace": "3",
+      "reprozip_pack": "0"
+    },
+    {
+      "case": "loopback-refused",
+      "expected": "4",
+      "direct": "4",
+      "noobug": "4",
+      "strace": "4",
+      "reprozip_trace": "4",
+      "reprozip_pack": "0"
+    }
+  ],
+  "hyperfine": {
+    "direct": {
+      "runs": 30,
+      "warmups": 5,
+      "median_seconds": 0.30313249374000006,
+      "p95_seconds": 0.53545971574,
+      "mean_seconds": 0.32560298727333337,
+      "stddev_seconds": 0.09305672972627699,
+      "mean_user_seconds": 0.25198958,
+      "mean_system_seconds": 0.08381878,
+      "max_observed_seconds": 0.63753339974,
+      "range_min_seconds": 0.19429772774
+    },
+    "noobug": {
+      "runs": 30,
+      "warmups": 5,
+      "median_seconds": 0.40344202274,
+      "p95_seconds": 0.64067590874,
+      "mean_seconds": 0.42300554744,
+      "stddev_seconds": 0.09518489474809608,
+      "mean_user_seconds": 0.2224654466666667,
+      "mean_system_seconds": 0.11934391333333333,
+      "max_observed_seconds": 0.6809781297399999,
+      "range_min_seconds": 0.30584929174000003
+    },
+    "strace": {
+      "runs": 30,
+      "warmups": 5,
+      "median_seconds": 0.97439236574,
+      "p95_seconds": 1.43049199674,
+      "mean_seconds": 1.0006554496400002,
+      "stddev_seconds": 0.24531907654141388,
+      "mean_user_seconds": 0.3384114133333334,
+      "mean_system_seconds": 0.6265074133333334,
+      "max_observed_seconds": 1.49200657874,
+      "range_min_seconds": 0.68638475874
+    },
+    "reprozip-trace": {
+      "runs": 30,
+      "warmups": 5,
+      "median_seconds": 2.85491539424,
+      "p95_seconds": 4.87199122174,
+      "mean_seconds": 3.1354907361733333,
+      "stddev_seconds": 1.1292787122319836,
+      "mean_user_seconds": 1.5242219466666664,
+      "mean_system_seconds": 1.27033008,
+      "max_observed_seconds": 7.13111928574,
+      "range_min_seconds": 1.8602630927400001
+    },
+    "reprozip-pack": {
+      "runs": 10,
+      "warmups": 2,
+      "median_seconds": 5.1788000929999995,
+      "p95_seconds": 6.23567756,
+      "mean_seconds": 5.2780471489,
+      "stddev_seconds": 0.40355766783347136,
+      "mean_user_seconds": 5.029694019999999,
+      "mean_system_seconds": 0.24227130000000002,
+      "max_observed_seconds": 6.23567756,
+      "range_min_seconds": 4.898313825
+    }
+  },
+  "resource_single_run": {
+    "direct": {
+      "user_seconds": "0.17",
+      "system_seconds": "0.03",
+      "max_rss_kib": "16568",
+      "elapsed": "0:00.21",
+      "exit_code": 0
+    },
+    "noobug": {
+      "user_seconds": "0.25",
+      "system_seconds": "0.16",
+      "max_rss_kib": "16576",
+      "elapsed": "0:00.40",
+      "exit_code": 0
+    },
+    "strace": {
+      "user_seconds": "0.27",
+      "system_seconds": "0.46",
+      "max_rss_kib": "16304",
+      "elapsed": "0:00.82",
+      "exit_code": 0
+    },
+    "reprozip_trace": {
+      "user_seconds": "1.90",
+      "system_seconds": "2.30",
+      "max_rss_kib": "38352",
+      "elapsed": "0:06.08",
+      "exit_code": 0
+    }
+  },
+  "noobug_storage": {
+    "success": {
+      "db_bytes": 49152,
+      "tables": [
+        "process_observations",
+        "run_relations",
+        "runs",
+        "store_meta"
+      ],
+      "status": "success",
+      "exit_code": 0,
+      "process_coverage": "sampled process tree; descendants shorter than 250ms may be missed; not a complete trace",
+      "result_certainty": "observed",
+      "process_observation_count": 1,
+      "observed_process_names": [
+        "python3"
+      ]
+    },
+    "missing-file": {
+      "db_bytes": 49152,
+      "tables": [
+        "process_observations",
+        "run_relations",
+        "runs",
+        "store_meta"
+      ],
+      "status": "failure",
+      "exit_code": 2,
+      "process_coverage": "sampled process tree; descendants shorter than 250ms may be missed; not a complete trace",
+      "result_certainty": "observed",
+      "process_observation_count": 1,
+      "observed_process_names": [
+        "python3"
+      ]
+    },
+    "children": {
+      "db_bytes": 49152,
+      "tables": [
+        "process_observations",
+        "run_relations",
+        "runs",
+        "store_meta"
+      ],
+      "status": "success",
+      "exit_code": 0,
+      "process_coverage": "sampled process tree; descendants shorter than 250ms may be missed; not a complete trace",
+      "result_certainty": "observed",
+      "process_observation_count": 1,
+      "observed_process_names": [
+        "python3"
+      ]
+    },
+    "child-fails": {
+      "db_bytes": 49152,
+      "tables": [
+        "process_observations",
+        "run_relations",
+        "runs",
+        "store_meta"
+      ],
+      "status": "failure",
+      "exit_code": 7,
+      "process_coverage": "sampled process tree; descendants shorter than 250ms may be missed; not a complete trace",
+      "result_certainty": "observed",
+      "process_observation_count": 1,
+      "observed_process_names": [
+        "python3"
+      ]
+    },
+    "env-missing": {
+      "db_bytes": 49152,
+      "tables": [
+        "process_observations",
+        "run_relations",
+        "runs",
+        "store_meta"
+      ],
+      "status": "failure",
+      "exit_code": 3,
+      "process_coverage": "sampled process tree; descendants shorter than 250ms may be missed; not a complete trace",
+      "result_certainty": "observed",
+      "process_observation_count": 1,
+      "observed_process_names": [
+        "python3"
+      ]
+    },
+    "loopback-refused": {
+      "db_bytes": 49152,
+      "tables": [
+        "process_observations",
+        "run_relations",
+        "runs",
+        "store_meta"
+      ],
+      "status": "failure",
+      "exit_code": 4,
+      "process_coverage": "sampled process tree; descendants shorter than 250ms may be missed; not a complete trace",
+      "result_certainty": "observed",
+      "process_observation_count": 1,
+      "observed_process_names": [
+        "python3"
+      ]
+    }
+  },
+  "reprozip_artifacts": {
+    "success": {
+      "trace_db": {
+        "bytes": 53248,
+        "tables": {
+          "executed_files": 1,
+          "opened_files": 432,
+          "processes": 1
+        }
+      },
+      "rpz_bytes": 6758400
+    },
+    "missing-file": {
+      "trace_db": {
+        "bytes": 53248,
+        "tables": {
+          "executed_files": 1,
+          "opened_files": 432,
+          "processes": 1
+        }
+      },
+      "rpz_bytes": 6758400
+    },
+    "children": {
+      "trace_db": {
+        "bytes": 77824,
+        "tables": {
+          "executed_files": 2,
+          "opened_files": 541,
+          "processes": 2
+        }
+      },
+      "rpz_bytes": 6778880
+    },
+    "child-fails": {
+      "trace_db": {
+        "bytes": 77824,
+        "tables": {
+          "executed_files": 2,
+          "opened_files": 541,
+          "processes": 2
+        }
+      },
+      "rpz_bytes": 6778880
+    },
+    "env-missing": {
+      "trace_db": {
+        "bytes": 53248,
+        "tables": {
+          "executed_files": 1,
+          "opened_files": 432,
+          "processes": 1
+        }
+      },
+      "rpz_bytes": 6758400
+    },
+    "loopback-refused": {
+      "trace_db": {
+        "bytes": 53248,
+        "tables": {
+          "executed_files": 1,
+          "opened_files": 432,
+          "processes": 1
+        }
+      },
+      "rpz_bytes": 6758400
+    }
+  },
+  "reprozip_environment_capture": {
+    "success": {
+      "environment_section_present": true,
+      "serialized_entry_count": 23
+    },
+    "missing-file": {
+      "environment_section_present": true,
+      "serialized_entry_count": 23
+    },
+    "children": {
+      "environment_section_present": true,
+      "serialized_entry_count": 23
+    },
+    "child-fails": {
+      "environment_section_present": true,
+      "serialized_entry_count": 23
+    },
+    "env-missing": {
+      "environment_section_present": true,
+      "serialized_entry_count": 23
+    },
+    "loopback-refused": {
+      "environment_section_present": true,
+      "serialized_entry_count": 23
+    }
+  },
+  "notes": [
+    "All six expected exit codes matched for direct, NOOBUG, strace, and ReproZip trace; ReproZip pack returned zero for each.",
+    "Direct, NOOBUG, and strace stdout/stderr were byte-identical; ReproZip fixture output matched after stripping tool notices.",
+    "Primary mode timing is a 30-run interleaved Hyperfine comparison; ReproZip pack was measured separately.",
+    "Hyperfine reported outliers; CPU and memory values are single-run GNU time samples, directional rather than robust.",
+    "Full raw captures remain in private WSL storage and are indexed by hashes."
+  ]
+}
