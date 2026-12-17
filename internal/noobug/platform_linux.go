@@ -172,9 +172,15 @@ func SignalChildTree(pid int, sig os.Signal) error {
 	return syscall.Kill(-pid, syscall.SIGTERM)
 }
 
-func TerminateChildTree(pid int) error { return syscall.Kill(-pid, syscall.SIGKILL) }
-func interruptSignals() []os.Signal    { return []os.Signal{os.Interrupt, syscall.SIGTERM} }
-func terminationGrace() time.Duration  { return 2 * time.Second }
+func TerminateChildTree(pid int) error {
+	err := syscall.Kill(-pid, syscall.SIGKILL)
+	if errors.Is(err, syscall.ESRCH) {
+		return nil // The group exited during the grace period.
+	}
+	return err
+}
+func interruptSignals() []os.Signal   { return []os.Signal{os.Interrupt, syscall.SIGTERM} }
+func terminationGrace() time.Duration { return 2 * time.Second }
 func observedExitCode(err *exec.ExitError) int {
 	if status, ok := err.Sys().(syscall.WaitStatus); ok && status.Signaled() {
 		return 128 + int(status.Signal())

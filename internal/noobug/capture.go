@@ -137,6 +137,7 @@ func CaptureCommand(store *Store, argv []string, opts CaptureOptions) (int, erro
 	errorCode := ""
 	var waitErr error
 	interrupted := false
+	var containmentErr error
 	supervisionStarted := time.Now()
 	select {
 	case waitErr = <-wait:
@@ -147,10 +148,19 @@ func CaptureCommand(store *Store, argv []string, opts CaptureOptions) (int, erro
 			interrupted = true
 			errorCode = "signal_forwarded"
 			_ = SignalChildTree(cmd.Process.Pid, sig)
+			rootWaited := false
 			select {
 			case waitErr = <-wait:
+				rootWaited = true
 			case <-time.After(terminationGrace()):
-				_ = TerminateChildTree(cmd.Process.Pid)
+			}
+			// The root may exit after the forwarded signal while descendants remain.
+			// Terminate the owned job after the grace period in either case.
+			if err := TerminateChildTree(cmd.Process.Pid); err != nil {
+				containmentErr = err
+				_ = cmd.Process.Kill()
+			}
+			if !rootWaited {
 				waitErr = <-wait
 			}
 		}
@@ -161,10 +171,18 @@ func CaptureCommand(store *Store, argv []string, opts CaptureOptions) (int, erro
 			interrupted = true
 			errorCode = "timeout"
 			_ = SignalChildTree(cmd.Process.Pid, interruptSignals()[0])
+			rootWaited := false
 			select {
 			case waitErr = <-wait:
+				rootWaited = true
 			case <-time.After(terminationGrace()):
-				_ = TerminateChildTree(cmd.Process.Pid)
+			}
+			// Do not infer that the process tree ended just because its root did.
+			if err := TerminateChildTree(cmd.Process.Pid); err != nil {
+				containmentErr = err
+				_ = cmd.Process.Kill()
+			}
+			if !rootWaited {
 				waitErr = <-wait
 			}
 		}
@@ -202,6 +220,9 @@ func CaptureCommand(store *Store, argv []string, opts CaptureOptions) (int, erro
 	if interrupted {
 		if errorCode == "timeout" {
 			fmt.Fprintf(opts.Stderr, "noobug: command exceeded timeout %s\n", opts.Timeout)
+		}
+		if containmentErr != nil {
+			return 1, fmt.Errorf("could not terminate the owned process tree: %w", containmentErr)
 		}
 		return 130, nil
 	}
