@@ -2,9 +2,9 @@
 """Validate and summarize the frozen NOOBUG/strace/ReproZip WSL study."""
 import csv, hashlib, json, pathlib, re, shutil, sqlite3, statistics, subprocess, sys, time
 
-repo = pathlib.Path('/mnt/c/Users/sleyt/Documents/Codex/2026-12-03/bro-x20/noobug')
+repo = pathlib.Path(__file__).resolve().parents[3]
 base = repo / 'research/tool-comparison'
-work = pathlib.Path('/root/noobug-comparison')
+work = pathlib.Path.home()/'noobug-comparison'
 fixture = work / 'fixtures'
 binary = work / 'bin/noobug'
 out = pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else (work / 'results-20261217-closed-01')
@@ -133,7 +133,7 @@ for c in cases:
     d=out/'reprozip'/c
     dbp=d/'trace'/'trace.sqlite3'; rpz=d/f'{c}.rpz'
     if not dbp.exists() or not rpz.exists(): raise SystemExit(f'missing ReproZip artifact for {c}')
-    reprozip_artifacts[c]={'trace_db':sqlite_summary(dbp),'rpz_bytes':rpz.stat().st_size,'rpz_sha256':sha(rpz)}
+    reprozip_artifacts[c]={'trace_db':sqlite_summary(dbp),'rpz_bytes':rpz.stat().st_size}
     cfg=(d/'trace'/'config.yml').read_text().splitlines()
     begin=next(i for i,x in enumerate(cfg) if x.strip()=='environ:')
     end=next(i for i,x in enumerate(cfg[begin+1:],begin+1) if x.strip().startswith('inputs_outputs:'))

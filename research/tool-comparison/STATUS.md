@@ -19,4 +19,4 @@ All tested commands behaved as expected. NOOBUG's demonstrated increment is smal
 
 The study did not test replay/unpacking of the `.rpz` packages, human/agent diagnosis, Windows, other Linux distributions, or long-running workloads. It does not establish statistical significance or product-market value. See [RESULTS.md](RESULTS.md), [CAPABILITY_MATRIX.md](CAPABILITY_MATRIX.md), [PERFORMANCE.md](PERFORMANCE.md), and [DECISION.md](DECISION.md).
 
-The earlier 157 ms Python reference and failed missing-`/tmp` attempt are not used as results. Their files are kept separately as historical artifacts, labeled as antecedent/invalid.
+The earlier unpaired Python reference and failed temporary-path attempt are excluded from the public results. They are not used in any reported metric.

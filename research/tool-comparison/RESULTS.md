@@ -1,6 +1,6 @@
 # Results: NOOBUG, strace, and ReproZip
 
-Study scope: six synthetic Python cases, run on Ubuntu 26.04.1 in WSL2. The exact tested NOOBUG source was commit `6d521fadecb4ff4a5bb7900db619ff4643d08619`; the Linux binary was built locally from that checkout. Versions, hashes, exit codes, storage summaries, resource samples, and benchmark arrays are in [comparison-results.json](results/comparison-results.json). Reproduction scripts are [run-closed-study.sh](run-closed-study.sh), [run-paired-benchmark.sh](run-paired-benchmark.sh), [analyze-study.py](analyze-study.py), and [fixture.py](fixtures/fixture.py).
+Study scope: six synthetic Python cases, run on Ubuntu 26.04.1 in WSL2. The exact tested NOOBUG source was commit `6d521fadecb4ff4a5bb7900db619ff4643d08619`; the Linux binary was built locally from that checkout. Versions, hashes, exit codes, storage summaries, resource samples, and benchmark arrays are in [comparison-results.json](results/comparison-results.json). Reproduction scripts are [run-closed-study.sh](scripts/run-closed-study.sh), [run-paired-benchmark.sh](scripts/run-paired-benchmark.sh), [analyze-study.py](scripts/analyze-study.py), and [fixture.py](fixtures/fixture.py).
 
 ## Corpus result
 
@@ -22,7 +22,7 @@ All applications produced their expected output. Direct, NOOBUG, and strace stdo
 - **strace 6.19:** `-ff` created per-process text traces. In the missing-file case it recorded the failing `openat` and `ENOENT`; in the loopback case it recorded the `connect` syscall; the child case generated separate process trace files. This is much deeper event evidence than NOOBUG's periodic process sample, but requires interpretation and explicit trace-file handling. The raw traces are not a persistent queryable execution history.
 - **ReproZip 1.3.2:** `trace` produced a SQLite trace database and config for each case; `pack` succeeded for all six, producing 6.46 MiB packages for single-process cases and 6.47 MiB for the child cases. Its DB summary showed 432 opened-file rows and one process for single-process runs, and 541 opened-file rows and two processes for child runs. The config contains an `environ` section with inherited environment values; raw config and packages therefore remain private. This study tested capture and packaging, not successful unpacking/reproduction of each package.
 
-Raw strace logs, ReproZip databases/packages, and stdout/stderr are kept outside the checkout in the private WSL capture directory. [raw-artifact-hashes.tsv](results/raw-artifact-hashes.tsv) lets a reviewer verify those files without exposing their contents. No real credentials or personal files were used.
+Raw strace logs, ReproZip databases/packages, and stdout/stderr are not included in this public repository because they can disclose host paths and inherited environment values. The excerpts in [evidence/](evidence/) are sanitized, available to every reader, and hashed in `evidence/SHA256SUMS`; the hash list does not claim to make private raw captures publicly verifiable. No real credentials or personal files were used.
 
 ## Diagnostic value
 

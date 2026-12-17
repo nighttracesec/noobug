@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -u
 set -o pipefail
-REPO=/mnt/c/Users/sleyt/Documents/Codex/2026-12-03/bro-x20/noobug
-WORK=/root/noobug-comparison
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REPO="$(git -C "$SCRIPT_DIR/../../.." rev-parse --show-toplevel)"
+WORK="${HOME}/noobug-comparison"
 FIXTURE="$WORK/fixtures"
 BIN="$WORK/bin/noobug"
 OUT="${1:-$WORK/results-$(date -u +%Y%m%dT%H%M%SZ)}"

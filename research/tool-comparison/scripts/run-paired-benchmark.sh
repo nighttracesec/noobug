@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-WORK=/root/noobug-comparison
+WORK="${HOME}/noobug-comparison"
 FIXTURE="$WORK/fixtures"
 BIN="$WORK/bin/noobug"
-OUT="$WORK/results-20261217-closed-01"
-OUT="${1:-$OUT}"
+OUT="${1:-$WORK/results-20261217-closed-01}"
 if [[ ! -f "$OUT/exit-codes.tsv" ]]; then echo "capture results not found: $OUT" >&2; exit 19; fi
 if [[ -e "$OUT/bench-paired.json" ]]; then echo "refusing to overwrite paired benchmark: $OUT/bench-paired.json" >&2; exit 20; fi
 mkdir -p "$OUT/bench-paired/reprozip"
