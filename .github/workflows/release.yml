@@ -122,7 +122,7 @@ jobs:
         shell: bash
         run: |
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then
-            gh release create "$GITHUB_REF_NAME" release-assets/* --verify-tag --prerelease --generate-notes
+            gh release create "$GITHUB_REF_NAME" release-assets/* --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --generate-notes
           else
-            gh release create "$GITHUB_REF_NAME" release-assets/* --verify-tag --generate-notes
+            gh release create "$GITHUB_REF_NAME" release-assets/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
           fi
