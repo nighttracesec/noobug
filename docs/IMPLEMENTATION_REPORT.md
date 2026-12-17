@@ -1,8 +1,8 @@
 # NOOBUG Local: implementation and closure report
 
-**Date:** 16 December 2026
-**Build:** `0.1.0-dev`
-**Status:** experimental public repository at [`nighttracesec/noobug`](https://github.com/nighttracesec/noobug), default branch `main`, MIT licensed. CI passed on commit `1737015`; no stable release has been created.
+**Date:** 17 December 2026
+**Build:** [`v0.1.0-alpha.1`](https://github.com/nighttracesec/noobug/releases/tag/v0.1.0-alpha.1)
+**Status:** experimental public repository at [`nighttracesec/noobug`](https://github.com/nighttracesec/noobug), default branch `main`, MIT licensed. The prerelease is available; no stable release has been created. Linux and Windows CI passed for implementation/workflow commit [`bf20141`](https://github.com/nighttracesec/noobug/commit/bf20141438b2035dd30b0dd109004a1bab384bcd).
 
 ## Implemented
 
@@ -37,7 +37,7 @@ The synthetic fixtures confirm outcome recording and output pass-through. They d
 
 ## Native Windows 11 status
 
-The final expanded native suite passed on the GitHub-hosted Windows Server 2025 runner in [CI run 49992075675](https://github.com/nighttracesec/noobug/actions/runs/49992075675), commit `1737015`. The local execution block remains separate and was investigated without changing policy.
+The expanded native suite passed on the GitHub-hosted Windows Server 2025 runner in [CI run 49996245550](https://github.com/nighttracesec/noobug/actions/runs/49996245550), commit `bf20141`. The local execution block remains separate and was investigated without changing policy.
 
 Windows Code Integrity event **3077** at 16 December 2026 17:11:18 reported that `go.exe` attempted to load the generated `noobug.test.exe`, which “did not meet the Enterprise signing level requirements or violated code integrity policy” (policy ID `{0283ac0f-fff1-49ae-ada1-8a933130cad6}`). The Application Control policy remains unchanged. The hosted runner validated SQLite runtime behavior, ACLs including WAL/SHM, Job Object timeout and descendant handling, Unicode paths, interruption, import/export, and native CLI acceptance.
 
@@ -53,7 +53,7 @@ The benchmark is exploratory and specific to this WSL2 host, Go toolchain, cache
 | 200 ms process | 214.83 / 219.93 ms | 247.81 / 251.71 ms |
 | Four concurrent no-op commands, four at once | 7.17 / 7.73 ms | 57.57 / 61.08 ms |
 
-No-op p50 added about 25.21 ms in this sample. The spread between workloads and the small sample sizes mean these numbers are not product-wide overhead guarantees. The captured database family occupied 118,784 bytes after the benchmark workload, approximately 1,673 bytes per captured record including SQLite/schema overhead. The JSON report includes CPU, peak RSS, phase timings, skipped workloads, host details, and measurement limits: [`NOOBUG-benchmark-linux.json`](../../research/NOOBUG-benchmark-linux.json).
+No-op p50 added about 25.21 ms in this sample. The spread between workloads and the small sample sizes mean these numbers are not product-wide overhead guarantees. The captured database family occupied 118,784 bytes after the benchmark workload, approximately 1,673 bytes per captured record including SQLite/schema overhead. The JSON report includes CPU, peak RSS, phase timings, skipped workloads, host details, and measurement limits: [`benchmark-linux-wsl2.json`](benchmarks/benchmark-linux-wsl2.json).
 
 ## Sentinel CLI review
 
@@ -66,18 +66,18 @@ The `SAST-PROCESS` results correspond to NOOBUG's explicit child-process wrapper
 ## GitHub publication and CI
 
 - Public repository: [`nighttracesec/noobug`](https://github.com/nighttracesec/noobug), default branch `main`; GitHub recognizes the MIT license.
-- CI passed on commit `1737015` in [run 49992075675](https://github.com/nighttracesec/noobug/actions/runs/49992075675). Linux format/module verification, vet, race tests, `govulncheck`, and build passed; native Windows tests and CLI acceptance passed.
+- Linux and Windows CI passed on commit `bf20141` in [run 49996245550](https://github.com/nighttracesec/noobug/actions/runs/49996245550). Linux format/module verification, vet, race tests, `govulncheck`, and build passed; native Windows tests and CLI acceptance passed.
 - Repository description, topics, and issue labels are configured. Secret scanning, push protection, private vulnerability reporting, Dependabot alerts, and updates are enabled. Actions default token permissions are read-only, and workflows cannot approve pull requests.
 - `main` requires pull requests, both CI checks, up-to-date status, and resolved review conversations. Force pushes and deletion are disabled. Approval count is zero so the single repository owner can merge a PR after checks pass.
 - The `github-release` environment requires approval by `nighttracesec`, accepts only `v*` tags, and has administrator bypass disabled. A tag ruleset prevents version-tag updates and deletion. The release workflow's `contents: write` permission remains confined to the publish job.
-- The release workflow validates SemVer tags, repeats Linux format/module/vet/test/race checks and native Windows acceptance, then builds Linux/amd64 and Windows/amd64 archives. It includes third-party notices, emits SHA-256 checksums and an SPDX inventory, and requests GitHub artifact attestations. Prerelease tags publish as prereleases.
-- The first prerelease candidate is `v0.1.0-alpha.1`; its release workflow must pass both build/test jobs and the required environment approval before assets publish.
+- The first prerelease, [`v0.1.0-alpha.1`](https://github.com/nighttracesec/noobug/releases/tag/v0.1.0-alpha.1), contains Linux/amd64 and Windows/amd64 archives, SHA-256 checksums, SPDX inventories, and GitHub Actions provenance attestations. Both tagged build/test jobs and the required environment approval passed in [release run 49994525382](https://github.com/nighttracesec/noobug/actions/runs/49994525382).
+- The tagged run's final `Publish GitHub release` step initially failed because `gh release create` lacked explicit repository context in a checkout-free job. The six assets were then published from that same successful and attested run using an explicit repository. The fix is merged to `main` as `bf20141`; the exact command was exercised outside a Git working tree. GitHub retains the original tagged run's overall `failure` status.
 - The module inventory and original license/notice files are included in `licenses/third-party`; dependency changes require a fresh review.
 
 ## Remaining limitations
 
 1. The synthetic diagnostic corpus does not establish that NOOBUG improves diagnosis or reduces time to resolution.
-2. The prerelease workflow must pass on the tagged commit; Windows binaries are not Authenticode-signed.
-3. Recheck dependency licenses and vulnerability alerts at release time.
+2. Windows binaries are not Authenticode-signed; local Windows Application Control blocked execution on the development machine, while native tests passed on the hosted runner.
+3. The alpha release workflow's first run remains marked failed because its final publication command lacked repository context; the workflow fix is on `main`, and the assets from that run were published after validation and approval.
 
 NOOBUG is an experimental public project, not a stable or production tool. Its evidence model and reproduction limits are documented in this repository.

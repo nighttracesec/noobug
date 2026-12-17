@@ -40,9 +40,17 @@ single repository owner can merge a pull request after its checks pass.
 
 ## First release
 
-The experimental `v0.1.0-alpha.1` tag is the first prerelease candidate. Its
-workflow repeats Linux and Windows runtime tests on the tagged source, then
-builds Linux/amd64 and Windows/amd64 archives only if both jobs pass and the
-required environment approval is granted. It includes licenses and an SPDX
-dependency inventory, computes SHA-256 checksums, and requests GitHub artifact
-attestations. Windows binaries are not Authenticode-signed.
+The experimental [`v0.1.0-alpha.1` prerelease](https://github.com/nighttracesec/noobug/releases/tag/v0.1.0-alpha.1)
+is published. The tagged run repeated Linux and native Windows checks, built
+Linux/amd64 and Windows/amd64 archives, emitted SPDX inventories and SHA-256
+checksums, and generated SLSA provenance attestations for the six assets.
+Windows binaries are not Authenticode-signed.
+
+Both build jobs and the required environment approval passed in [release run
+49994525382](https://github.com/nighttracesec/noobug/actions/runs/49994525382).
+Its final publish step failed because the checkout-free job invoked `gh release
+create` without an explicit repository. The assets were then published from
+that run after checksum and provenance verification. The workflow fix is
+merged to `main` as `bf20141`; it passes the repository explicitly, and that
+command was exercised from outside a Git working tree. GitHub preserves the
+tagged run's original overall failure result.
