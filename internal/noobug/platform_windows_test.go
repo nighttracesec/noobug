@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -117,17 +118,15 @@ func TestWindowsDefaultStoreFallbackUsesLocalAppDataPath(t *testing.T) {
 func TestWindowsTimeoutTerminatesContainedDescendants(t *testing.T) {
 	store, _ := testStore(t)
 	pidPath := filepath.Join(t.TempDir(), "descendant.pid")
-	scriptPath := filepath.Join(t.TempDir(), "spawn descendant.ps1")
-	script := `$child = Start-Process -FilePath "$PSHOME\powershell.exe" -ArgumentList @('-NoProfile','-NonInteractive','-Command','Start-Sleep -Seconds 60') -PassThru
-[System.IO.File]::WriteAllText($args[0], [string]$child.Id)
-Start-Sleep -Seconds 60
-`
-	if err := os.WriteFile(scriptPath, []byte(script), 0600); err != nil {
+	t.Setenv("NOOBUG_WINDOWS_DESCENDANT_FIXTURE", "1")
+	t.Setenv("NOOBUG_WINDOWS_DESCENDANT_PID_FILE", pidPath)
+	testBinary, err := os.Executable()
+	if err != nil {
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
-	code, err := CaptureCommand(store, []string{"powershell.exe", "-NoProfile", "-NonInteractive", "-File", scriptPath, pidPath}, CaptureOptions{
-		Timeout: 2 * time.Second, Stdout: &stdout, Stderr: &stderr,
+	code, err := CaptureCommand(store, []string{testBinary, "-test.run=^TestWindowsDescendantFixture$"}, CaptureOptions{
+		Timeout: 3 * time.Second, Stdout: &stdout, Stderr: &stderr,
 	})
 	if err != nil {
 		t.Fatalf("capture timed-out process tree: %v; stderr=%s", err, stderr.String())
@@ -167,4 +166,22 @@ Start-Sleep -Seconds 60
 	if state != windows.WAIT_OBJECT_0 {
 		t.Fatalf("descendant PID %d survived NOOBUG timeout (wait state %#x): %s", childPID, state, fmt.Sprint(stderr.String()))
 	}
+}
+
+func TestWindowsDescendantFixture(t *testing.T) {
+	if os.Getenv("NOOBUG_WINDOWS_DESCENDANT_FIXTURE") != "1" {
+		return
+	}
+	pidPath := os.Getenv("NOOBUG_WINDOWS_DESCENDANT_PID_FILE")
+	if pidPath == "" {
+		t.Fatal("descendant fixture PID path is missing")
+	}
+	child := exec.Command("cmd.exe", "/d", "/c", "ping -n 60 127.0.0.1 >NUL")
+	if err := child.Start(); err != nil {
+		t.Fatalf("start descendant fixture: %v", err)
+	}
+	if err := os.WriteFile(pidPath, []byte(strconv.Itoa(child.Process.Pid)), 0600); err != nil {
+		t.Fatalf("write descendant fixture PID: %v", err)
+	}
+	time.Sleep(time.Minute)
 }
