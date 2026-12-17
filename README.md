@@ -3,6 +3,7 @@
 **Local execution evidence for software development**
 
 [![CI](https://github.com/nighttracesec/noobug/actions/workflows/ci.yml/badge.svg)](https://github.com/nighttracesec/noobug/actions/workflows/ci.yml)
+[![Latest prerelease](https://img.shields.io/github/v/release/nighttracesec/noobug?include_prereleases&label=latest%20prerelease)](https://github.com/nighttracesec/noobug/releases/latest)
 
 NOOBUG is an experimental command-line tool that records minimized metadata for commands a developer explicitly starts through it. It keeps a local history after a command exits and lets the developer inspect or compare those records later.
 
@@ -10,10 +11,10 @@ NOOBUG does not claim to identify root causes, capture every system event, or re
 
 ## Project status
 
-- **Stage:** experimental; no stable release has been created.
+- **Stage:** experimental; [the first prerelease](https://github.com/nighttracesec/noobug/releases/tag/v0.1.0-alpha.1) is available. No stable release has been created.
 - **Implemented:** Go CLI, local SQLite store, lifecycle records, inspection, comparison, JSON export/import, pruning, integrity checks, and partial process sampling.
-- **Linux:** tested in Ubuntu 26.04.1 under WSL2; see the implementation report for the exact checks and benchmark.
-- **Windows:** native tests and CLI acceptance passed on GitHub Actions; local execution remains blocked by Windows Application Control, whose policy was left unchanged.
+- **Linux:** tested locally in Ubuntu 26.04.1 under WSL2 and in GitHub Actions; see the [implementation report](docs/IMPLEMENTATION_REPORT.md) for checks and benchmark limits.
+- **Windows:** native tests and CLI acceptance passed on the GitHub-hosted Windows runner in [CI run 49996245550](https://github.com/nighttracesec/noobug/actions/runs/49996245550). Local execution remains blocked by Windows Application Control, whose policy was left unchanged.
 - **Not implemented:** replay, background capture, network/file tracing, a server, cloud storage, agent integration, or automatic code repair.
 
 ## Capture flow
@@ -121,11 +122,25 @@ NOOBUG does not encrypt the database or exports. Export SHA-256 digests detect a
 
 Read the [architecture](docs/ARCHITECTURE.md), [schema](docs/SCHEMA.md), [threat model](docs/THREAT_MODEL.md), [diagnostic results](docs/DIAGNOSTIC_RESULTS.md), and [implementation report](docs/IMPLEMENTATION_REPORT.md) before relying on recorded evidence.
 
+## Prerelease downloads
+
+[`v0.1.0-alpha.1`](https://github.com/nighttracesec/noobug/releases/tag/v0.1.0-alpha.1) provides Linux/amd64 and Windows/amd64 archives, SHA-256 checksum files, and an SPDX 2.3 inventory for each platform. The Windows executable is not Authenticode-signed and may be blocked by App Control policies.
+
+The release assets have GitHub Actions SLSA provenance attestations. Verify an archive or SBOM with GitHub CLI, for example:
+
+```sh
+gh attestation verify ./noobug_v0.1.0-alpha.1_linux_amd64.tar.gz --repo nighttracesec/noobug
+```
+
+The checksum files detect accidental corruption; provenance verifies the producing workflow and artifact digest. Neither makes NOOBUG's local evidence store encrypted or establishes diagnostic effectiveness.
+
 ## Repository development
 
-CI is prepared for native Linux and Windows test runs. Linux also runs `go test -race`; the release workflow is tag-gated and prepares archives, SHA-256 checksums, an SPDX module inventory, and GitHub artifact attestations. These workflows are not evidence of a passing run until this local project is published and the workflows execute.
+The required Linux and Windows CI checks passed on `main` commit [`bf20141`](https://github.com/nighttracesec/noobug/commit/bf20141438b2035dd30b0dd109004a1bab384bcd) in [run 49996245550](https://github.com/nighttracesec/noobug/actions/runs/49996245550). Linux runs formatting, module verification, vet, race tests, `govulncheck`, and a build; Windows runs native process, SQLite, ACL, and CLI acceptance tests.
 
-GitHub repository topics, issue labels, branch-protection settings, and setup steps are documented in [`docs/GITHUB_REPOSITORY_SETUP.md`](docs/GITHUB_REPOSITORY_SETUP.md). No remote repository, settings, release, or tag has been created.
+The tagged release run [49994525382](https://github.com/nighttracesec/noobug/actions/runs/49994525382) passed both platform build/test jobs and generated attestations, but its final publish step failed because the isolated job had no local Git repository context. The six assets were published from that run after verifying their checksums and provenance. The release workflow now passes the repository explicitly (`bf20141`); that invocation was exercised from outside a Git working tree. The historical tag run remains marked failed because GitHub preserves the original result.
+
+GitHub repository topics, issue labels, branch protection, and release controls are configured and recorded in [`docs/GITHUB_REPOSITORY_SETUP.md`](docs/GITHUB_REPOSITORY_SETUP.md).
 
 ## License
 
