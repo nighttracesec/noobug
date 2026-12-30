@@ -55,15 +55,23 @@ func run(args []string, out, stderr io.Writer) int {
 	var outPath string
 	var apply bool
 	var older string
+	var tracePath string
+	var eventsPath string
+	var stderrPath string
 	switch command {
 	case "capture":
 		fs.DurationVar(&timeout, "timeout", 0, "interrupt the command after this duration (for example 2m)")
+		fs.StringVar(&stderrPath, "stderr-file", "", "also save child stderr to a new local file")
 	case "runs":
 		fs.StringVar(&statusFilter, "status", "", "filter by status")
 		fs.StringVar(&sinceText, "since", "", "include runs started in this duration (for example 24h or 7d)")
 		fs.IntVar(&limit, "limit", 100, "maximum records (1-1000)")
 	case "export":
 		fs.StringVar(&outPath, "out", "", "write a portable JSON evidence file (stdout if omitted)")
+	case "diagnose":
+		fs.StringVar(&tracePath, "trace", "", "read a supplied stack trace file")
+	case "trace":
+		fs.StringVar(&eventsPath, "events", "", "read supplied newline-delimited span events")
 	case "import": // positional evidence file
 	case "prune":
 		fs.StringVar(&older, "older-than", "30d", "retention age (for example 30d or 720h)")
@@ -92,7 +100,25 @@ func run(args []string, out, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "noobug: reconcile prior runs: %v\n", err)
 			return 1
 		}
-		code, err := noobug.CaptureCommand(store, args, noobug.CaptureOptions{Stdout: out, Stderr: stderr, Timeout: timeout})
+		childStderr := stderr
+		var saved *os.File
+		if stderrPath != "" {
+			saved, err = os.OpenFile(stderrPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
+			if err != nil {
+				return reportError(stderr, err)
+			}
+			if err = noobug.SecureExportFile(stderrPath); err != nil {
+				saved.Close()
+				return reportError(stderr, err)
+			}
+			childStderr = io.MultiWriter(stderr, saved)
+		}
+		code, err := noobug.CaptureCommand(store, args, noobug.CaptureOptions{Stdout: out, Stderr: childStderr, Timeout: timeout})
+		if saved != nil {
+			if closeErr := saved.Close(); closeErr != nil {
+				return reportError(stderr, closeErr)
+			}
+		}
 		if err != nil {
 			fmt.Fprintf(stderr, "noobug: %v\n", err)
 		}
@@ -109,6 +135,56 @@ func run(args []string, out, stderr io.Writer) int {
 		return 1
 	}
 	switch command {
+	case "trace":
+		if len(args) != 1 || eventsPath == "" {
+			return usageError(stderr, "trace [--db PATH] --events FILE <run-id>")
+		}
+		r, _, err := store.GetRun(args[0])
+		if err != nil {
+			return reportError(stderr, err)
+		}
+		f, err := os.Open(eventsPath)
+		if err != nil {
+			return reportError(stderr, err)
+		}
+		defer f.Close()
+		report, err := noobug.ReadTraceEvents(r.ID, f)
+		if err != nil {
+			return reportError(stderr, err)
+		}
+		enc := json.NewEncoder(out)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(report); err != nil {
+			return reportError(stderr, err)
+		}
+	case "diagnose":
+		if len(args) != 1 {
+			return usageError(stderr, "diagnose [--db PATH] [--trace FILE] <run-id>")
+		}
+		r, _, err := store.GetRun(args[0])
+		if err != nil {
+			return reportError(stderr, err)
+		}
+		var trace []byte
+		if tracePath != "" {
+			f, err := os.Open(tracePath)
+			if err != nil {
+				return reportError(stderr, err)
+			}
+			defer f.Close()
+			trace, err = io.ReadAll(io.LimitReader(f, (4<<20)+1))
+			if err != nil {
+				return reportError(stderr, err)
+			}
+			if len(trace) > 4<<20 {
+				return reportError(stderr, fmt.Errorf("trace exceeds 4 MiB limit"))
+			}
+		}
+		enc := json.NewEncoder(out)
+		enc.SetIndent("", "  ")
+		if err := enc.Encode(noobug.DiagnoseTrace(r, string(trace))); err != nil {
+			return reportError(stderr, err)
+		}
 	case "runs":
 		var since time.Time
 		if sinceText != "" {
@@ -455,9 +531,11 @@ func printHelp(w io.Writer) {
 	fmt.Fprint(w, `NOOBUG — local execution evidence
 
 Usage:
-  noobug capture [--db PATH] [--timeout DURATION] -- COMMAND [ARG...]
+  noobug capture [--db PATH] [--timeout DURATION] [--stderr-file FILE] -- COMMAND [ARG...]
   noobug runs [--db PATH] [--status STATUS] [--limit N]
   noobug inspect [--db PATH] RUN_ID
+  noobug diagnose [--db PATH] [--trace FILE] RUN_ID
+  noobug trace [--db PATH] --events FILE RUN_ID
   noobug compare [--db PATH] RUN_ID_A RUN_ID_B
   noobug export [--db PATH] [--out FILE] RUN_ID
   noobug import [--db PATH] FILE
@@ -474,11 +552,15 @@ Use --help after a command for command-specific details.
 func printCommandHelp(command string, w io.Writer) {
 	switch command {
 	case "capture":
-		fmt.Fprintln(w, "capture [--db PATH] [--timeout DURATION] -- COMMAND [ARG...]\nRun an explicit child command. Stdout/stderr are passed through but not persisted. A timeout or caught interrupt yields status interrupted.")
+		fmt.Fprintln(w, "capture [--db PATH] [--timeout DURATION] [--stderr-file FILE] -- COMMAND [ARG...]\nRun an explicit child command. Stderr is saved only when requested, to a new file. A timeout or caught interrupt yields status interrupted.")
 	case "runs":
 		fmt.Fprintln(w, "runs [--db PATH] [--status STATUS] [--since 7d] [--limit N]\nList local records. Status values: running, success, failure, spawn_failed, interrupted, abandoned, unknown.")
 	case "inspect":
 		fmt.Fprintln(w, "inspect [--db PATH] RUN_ID\nPrint sanitized evidence as JSON, including certainty and process sampling limits.")
+	case "diagnose":
+		fmt.Fprintln(w, "diagnose [--db PATH] [--trace FILE] RUN_ID\nReport observed stack locations and a tentative candidate. Trace contents are not saved.")
+	case "trace":
+		fmt.Fprintln(w, "trace [--db PATH] --events FILE RUN_ID\nCorrelate supplied JSONL spans. Events are not saved.")
 	case "compare":
 		fmt.Fprintln(w, "compare [--db PATH] RUN_ID_A RUN_ID_B\nCompare recorded fields. Differences are not causal proof.")
 	case "export":

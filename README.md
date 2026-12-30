@@ -12,10 +12,10 @@ NOOBUG does not claim to identify root causes, capture every system event, or re
 ## Project status
 
 - **Stage:** experimental; [the first prerelease](https://github.com/nighttracesec/noobug/releases/tag/v0.1.0-alpha.1) is available. No stable release has been created.
-- **Implemented:** Go CLI, local SQLite store, lifecycle records, inspection, comparison, JSON export/import, pruning, integrity checks, and partial process sampling.
+- **Implemented:** Go CLI, local SQLite store, lifecycle records, inspection, comparison, JSON export/import, pruning, integrity checks, partial process sampling, and analysis of supplied stack traces and span events.
 - **Linux:** tested locally in Ubuntu 26.04.1 under WSL2 and in GitHub Actions; see the [implementation report](docs/IMPLEMENTATION_REPORT.md) for checks and benchmark limits.
 - **Windows:** native tests and CLI acceptance passed on the GitHub-hosted Windows runner in [CI run 49996245550](https://github.com/nighttracesec/noobug/actions/runs/49996245550). Local execution remains blocked by Windows Application Control, whose policy was left unchanged.
-- **Not implemented:** replay, background capture, network/file tracing, a server, cloud storage, agent integration, or automatic code repair.
+- **Not implemented:** deterministic replay, automatic distributed collection, background capture, a server, cloud storage, or automatic code repair. Repository agent skills provide guidance for interpreting evidence.
 
 ## Comparative study
 
@@ -98,6 +98,8 @@ noobug capture -- npm test
 noobug runs --since 7d
 noobug inspect <run-id>
 noobug compare <successful-run-id> <failed-run-id>
+noobug diagnose --trace failure.txt <run-id>
+noobug trace --events events.jsonl <run-id>
 noobug export --out run.json <run-id>
 noobug import run.json
 noobug doctor
@@ -105,7 +107,7 @@ noobug doctor
 
 The command after `--` is started directly; NOOBUG does not add a shell, expand variables, or reinterpret arguments. Request a shell explicitly when required, for example `noobug capture -- /bin/sh -c 'make test'` or `noobug capture -- cmd.exe /d /c "go test ./..."`.
 
-See [the CLI guide](docs/CLI.md) for every command, its exit behavior, and examples.
+See [the CLI guide](docs/CLI.md) for existing commands and [diagnosis and agent skills](docs/DIAGNOSIS.md) for trace analysis and its limits.
 
 ## Evidence currently retained
 
@@ -116,7 +118,7 @@ See [the CLI guide](docs/CLI.md) for every command, its exit behavior, and examp
 - A local HMAC workspace identifier. The random HMAC key stays in SQLite and is not exported.
 - Capture coverage and certainty labels.
 
-NOOBUG does not persist command arguments, environment values, stdout/stderr, file contents, network payloads, or process memory by default. Child stdout and stderr are passed through to the caller but not saved. See [privacy and data handling](docs/PRIVACY.md).
+NOOBUG does not persist command arguments, environment values, stdout/stderr, file contents, network payloads, or process memory by default. Child stdout and stderr are passed through to the caller. Use `capture --stderr-file FILE` to opt in to a separate local stderr file. See [privacy and data handling](docs/PRIVACY.md).
 
 Separate exports from the same local database share the same pseudonymous workspace identifier and can be correlated with each other. The raw workspace path is omitted, but the database stores the HMAC key; this is pseudonymization, not encryption.
 

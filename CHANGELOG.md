@@ -17,4 +17,6 @@ This experimental release does not establish root-cause detection or universal r
 
 ## Unreleased
 
-No product changes yet.
+- Add local analysis of supplied stack traces and distributed span events.
+- Add opt-in local stderr capture for later diagnosis.
+- Add repository skills for investigation, regression, concurrency, tracing, reproduction and reporting.
